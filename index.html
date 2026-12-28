@@ -464,6 +464,18 @@ footer b{color:var(--muted);font-weight:700}
       });
     });
   }
+  /* باسورد محلي للتجربة من غير كود سري — بيتحفظ على الجهاز عشان الجلسة تفضل مفتوحة */
+  function trialPass(digits){
+    var k = 'fursan_pass_' + digits;
+    try{
+      var v = localStorage.getItem(k);
+      if(v) return v;
+    }catch(e){}
+    var A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', v = '';
+    for(var i = 0; i < 16; i++) v += A[Math.floor(Math.random() * A.length)];
+    try{ localStorage.setItem(k, v); }catch(e){}
+    return v;
+  }
   function localPhone(digits){
     var d = String(digits || '');
     if(d.indexOf('20') === 0 && d.length >= 12) return '0' + d.slice(2);
@@ -508,7 +520,8 @@ footer b{color:var(--muted);font-weight:700}
     fErr('');
     var btn = $('doTrial');
     if(btn){ btn.disabled = true; btn.textContent = 'بنجهز حسابك…'; }
-    var loginEmail = pin ? (emailRaw || phoneAlias(digits)) : '';
+    var loginEmail = pin ? (emailRaw || phoneAlias(digits)) : phoneAlias(digits);
+    var loginPass = pin || trialPass(digits);
     function fail(e){
       if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
       var c = String((e && e.code) || '');
@@ -523,12 +536,13 @@ footer b{color:var(--muted);font-weight:700}
       fErr(authErrText(e));
     }
     var chain = ensureFirebase().then(function(){
-      if(auth.currentUser) return null;
-      if(!pin) return authMod.signInAnonymously(auth);
-      return authMod.createUserWithEmailAndPassword(auth, loginEmail, pin).catch(function(e){
-        /* الحساب اتعمل قبل كده بنفس الكود؟ ندخل بيه بدل ما نقف */
+      /* بنبدأ من غير أي جلسة قديمة، وبنعمل حساب دخول حقيقي على طول */
+      return authMod.signOut(auth).catch(function(){});
+    }).then(function(){
+      return authMod.createUserWithEmailAndPassword(auth, loginEmail, loginPass).catch(function(e){
+        /* الحساب اتعمل قبل كده؟ ندخل بيه بدل ما نقف */
         if(String((e && e.code) || '').indexOf('email-already-in-use') >= 0)
-          return authMod.signInWithEmailAndPassword(auth, loginEmail, pin);
+          return authMod.signInWithEmailAndPassword(auth, loginEmail, loginPass);
         throw e;
       });
     }).then(function(){
@@ -538,7 +552,7 @@ footer b{color:var(--muted);font-weight:700}
     }).then(function(){
       return createTrial(rest, name, digits, {email: emailRaw, loginEmail: loginEmail, pin: !!pin});
     });
-    withTimeout(chain, 25000, 'trial').catch(fail);
+    withTimeout(chain, 12000, 'trial').catch(fail);
   }
 
   /* خطوة التحقق — بتشتغل بس لما يتحوّل وضع التحقق في cloud-config.js */
