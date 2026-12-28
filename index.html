@@ -113,15 +113,18 @@ input{font-family:inherit;font-size:16px}
 }
 .sys:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .sys:active{transform:scale(.985)}
-.sys .ico{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
-  border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,rgba(246,223,160,.22),rgba(217,178,95,.05));
-  color:var(--gold2)}
-.sys .ico svg{width:23px;height:23px;display:block}
+.sys[data-key="restaurant"]{--a:#d9b25f;--a2:#f6dfa0;--ab:rgba(217,178,95,.13);--abr:rgba(217,178,95,.42)}
+.sys[data-key="clinic"]{--a:#35c2b8;--a2:#8ee7e0;--ab:rgba(53,194,184,.12);--abr:rgba(53,194,184,.42)}
+.sys[data-key="monitor"]{--a:#9b8bf5;--a2:#c7bcfb;--ab:rgba(155,139,245,.13);--abr:rgba(155,139,245,.42)}
+.sys .ico{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  border:1px solid var(--abr);background:radial-gradient(circle at 30% 20%,var(--ab),rgba(255,255,255,.02));
+  color:var(--a2)}
+.sys .ico svg{width:26px;height:26px;display:block}
 .sys .txt{min-width:0;flex:1 1 auto}
 .sys .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sys .row b{font-size:16px;font-weight:800}
-.tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);
-  color:var(--gold2);background:rgba(217,178,95,.10);white-space:nowrap}
+.tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--abr,var(--line2));
+  color:var(--a2,var(--gold2));background:var(--ab,rgba(217,178,95,.10));white-space:nowrap}
 .tag.live{color:#bdf3d7;border-color:rgba(62,201,138,.45);background:rgba(62,201,138,.12)}
 .tag.soon{color:var(--warn);border-color:rgba(232,163,61,.45);background:rgba(232,163,61,.10)}
 .sys .desc{display:block;margin-top:5px;font-size:12.6px;line-height:1.65;color:var(--muted)}
@@ -231,7 +234,7 @@ footer b{color:var(--muted);font-weight:700}
 
   <div class="cards">
     <button class="sys" data-key="restaurant">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 3 3h0a3 3 0 0 0 3-3V3"/><path d="M7 13v8"/><path d="M17 3c-1.6 1.4-2.4 3.2-2.4 5.2 0 1.5.8 2.6 2.4 3v9.8"/></svg></span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3v5.6a3.1 3.1 0 0 0 6.2 0V3"/><path d="M9.5 3v18"/><path d="M17.6 3c1.7 1.5 2.5 3.4 2.5 5.6 0 1.7-.8 2.9-2.5 3.4V21"/></svg></span>
       <span class="txt">
         <span class="row"><b>نظام المطاعم</b><em class="tag live">شغال</em></span>
         <span class="desc">ترابيزات، أوردرات، شاشة مطبخ، فاتورة، تقارير، ومنيو QR للعميل.</span>
@@ -241,7 +244,7 @@ footer b{color:var(--muted);font-weight:700}
     </button>
 
     <button class="sys" data-key="clinic">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v5a3 3 0 0 0 6 0V3"/><path d="M9 3v18"/><path d="M15 3v9a4 4 0 0 0 4 4h1"/><circle cx="20" cy="18" r="2.4"/></svg></span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6.1a4.3 4.3 0 0 0 8.6 0V3"/><path d="M4.2 3h3.6"/><path d="M12.8 3h3.6"/><path d="M10.3 13.5v2a4.4 4.4 0 0 0 8.8 0v-1.2"/><circle cx="19.1" cy="11.1" r="2.4"/></svg></span>
       <span class="txt">
         <span class="row"><b>نظام العيادات</b><em class="tag live">شغال</em></span>
         <span class="desc">مواعيد وحجز، ملف المريض وتاريخه، الفاتورة، وتقارير العيادة.</span>
@@ -251,7 +254,7 @@ footer b{color:var(--muted);font-weight:700}
     </button>
 
     <button class="sys" data-key="monitor">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.5c0 4.3-2.9 7.6-7 9.1-4.1-1.5-7-4.8-7-9.1V5.8l7-2.6z"/><path d="M8.5 11.4S10.1 9 12 9s3.5 2.4 3.5 2.4-1.6 2.4-3.5 2.4-3.5-2.4-3.5-2.4z"/><circle cx="12" cy="11.4" r="1.05" fill="currentColor" stroke="none"/></svg></span>
       <span class="txt">
         <span class="row"><b>نظام المراقبة</b><em class="tag live">شغال</em></span>
         <span class="desc">شاشة الفريق: كل عامل وأرقامه، الخصومات، الإلغاءات، وتقرير الشيفت.</span>
