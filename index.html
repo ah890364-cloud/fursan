@@ -497,8 +497,9 @@ footer b{color:var(--muted);font-weight:700}
         '<div class="oh">تحب تفتح حسابك من أي موبايل؟ (اختياري)</div>' +
         '<div class="os">سيبها فاضية وانت داخل على طول. لو حددت كود سري، هتقدر تدخل من أي موبايل برقمك والكود.</div>' +
         '<div class="field"><label>كود سري ٦ أرقام</label><input id="tPin" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" style="text-align:center;letter-spacing:6px"></div>' +
-        '<div class="field"><label>إيميل (لو عايز تسترجع الكود لو نسيته)</label><input id="tEmail" inputmode="email" dir="ltr" placeholder="name@mail.com" autocomplete="email"></div>' +
       '</div>' +
+      '<div class="field"><label>الإيميل</label><input id="tEmail" inputmode="email" dir="ltr" placeholder="name@mail.com" autocomplete="email"></div>' +
+      '<div class="hint" style="margin:-4px 0 12px">لو نسيت الكود، هيرجع على الإيميل ده.</div>' +
       '<div class="err" id="fErr"></div>' +
       '<button class="btn gold" id="doTrial">افتح التجربة</button>' +
       '<div class="mini"><button class="btn link" id="tToLogin">عندي حساب، دخول</button></div>' +
@@ -520,11 +521,12 @@ footer b{color:var(--muted);font-weight:700}
     if(!name){ fErr('اكتب اسمك'); return; }
     if(digits.length < 10){ fErr('اكتب رقم موبايل صح'); return; }
     if(pin && pin.length !== 6){ fErr('الكود السري لازم ٦ أرقام (أو سيبه فاضي)'); return; }
-    if(emailRaw && emailRaw.indexOf('@') < 1){ fErr('الإيميل مش مظبوط'); return; }
+    if(!emailRaw){ fErr('اكتب إيميلك — عليه بس ترجع الكود لو نسيته'); return; }
+    if(emailRaw.indexOf('@') < 1 || emailRaw.indexOf('.') < 0){ fErr('الإيميل مش مظبوط'); return; }
     fErr('');
     var btn = $('doTrial');
     if(btn){ btn.disabled = true; btn.textContent = 'بنجهز حسابك…'; }
-    var loginEmail = pin ? (emailRaw || phoneAlias(digits)) : phoneAlias(digits);
+    var loginEmail = emailRaw;   /* الإيميل بقى إجباري، فبنسجل بيه عشان «نسيت الباسورد» يشتغل */
     var loginPass = pin || trialPass(digits);
     function fail(e){
       if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
