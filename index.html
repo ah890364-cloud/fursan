@@ -540,10 +540,11 @@ footer b{color:var(--muted);font-weight:700}
       return authMod.signOut(auth).catch(function(){});
     }).then(function(){
       return authMod.createUserWithEmailAndPassword(auth, loginEmail, loginPass).catch(function(e){
-        /* الحساب اتعمل قبل كده؟ ندخل بيه بدل ما نقف */
-        if(String((e && e.code) || '').indexOf('email-already-in-use') >= 0)
-          return authMod.signInWithEmailAndPassword(auth, loginEmail, loginPass);
-        throw e;
+        if(String((e && e.code) || '').indexOf('email-already-in-use') < 0) throw e;
+        /* الحساب موجود بالفعل: ندخل بيه لو الباسورد شغال، وإلا نقول له بوضوح */
+        return authMod.signInWithEmailAndPassword(auth, loginEmail, loginPass).catch(function(){
+          throw {code: 'phone-taken'};
+        });
       });
     }).then(function(){
       var OTP = window.FURSAN_OTP;
