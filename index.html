@@ -449,6 +449,21 @@ footer b{color:var(--muted);font-weight:700}
       return v;
     }catch(e){ return ''; }
   }
+  /* مهلة صارمة: مفيش سبينر يفضل واقف للأبد */
+  function withTimeout(p, ms, tag){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var t = setTimeout(function(){
+        if(done) return; done = true;
+        reject({code: 'timeout', message: tag || 'timeout'});
+      }, ms);
+      Promise.resolve(p).then(function(v){
+        if(done) return; done = true; clearTimeout(t); resolve(v);
+      }, function(e){
+        if(done) return; done = true; clearTimeout(t); reject(e);
+      });
+    });
+  }
   function localPhone(digits){
     var d = String(digits || '');
     if(d.indexOf('20') === 0 && d.length >= 12) return '0' + d.slice(2);
@@ -494,20 +509,36 @@ footer b{color:var(--muted);font-weight:700}
     var btn = $('doTrial');
     if(btn){ btn.disabled = true; btn.textContent = 'بنجهز حسابك…'; }
     var loginEmail = pin ? (emailRaw || phoneAlias(digits)) : '';
-    ensureFirebase().then(function(){
+    function fail(e){
+      if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
+      var c = String((e && e.code) || '');
+      if(c === 'timeout'){
+        fErr('خد وقت أطول من المتوقع. لو الحساب اتعمل خلاص، دوس «عندي حساب، دخول» وادخل برقمك؛ لو لأ، جرّب تاني.');
+        return;
+      }
+      if(c === 'phone-taken' || c.indexOf('permission-denied') >= 0){
+        fErr('الرقم ده معمول بيه حساب قبل كده. دوس «عندي حساب، دخول» وادخل برقمك — أو كلّمنا لو مش فاكره.');
+        return;
+      }
+      fErr(authErrText(e));
+    }
+    var chain = ensureFirebase().then(function(){
       if(auth.currentUser) return null;
-      return pin ? authMod.createUserWithEmailAndPassword(auth, loginEmail, pin)
-                 : authMod.signInAnonymously(auth);
+      if(!pin) return authMod.signInAnonymously(auth);
+      return authMod.createUserWithEmailAndPassword(auth, loginEmail, pin).catch(function(e){
+        /* الحساب اتعمل قبل كده بنفس الكود؟ ندخل بيه بدل ما نقف */
+        if(String((e && e.code) || '').indexOf('email-already-in-use') >= 0)
+          return authMod.signInWithEmailAndPassword(auth, loginEmail, pin);
+        throw e;
+      });
     }).then(function(){
       var OTP = window.FURSAN_OTP;
       if(OTP && OTP.mode() === 'wa') return verifyStep(digits);
       return null;
     }).then(function(){
       return createTrial(rest, name, digits, {email: emailRaw, loginEmail: loginEmail, pin: !!pin});
-    }).catch(function(e){
-      if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
-      fErr(authErrText(e));
     });
+    withTimeout(chain, 25000, 'trial').catch(fail);
   }
 
   /* خطوة التحقق — بتشتغل بس لما يتحوّل وضع التحقق في cloud-config.js */
@@ -547,6 +578,10 @@ footer b{color:var(--muted);font-weight:700}
 
     /* الرقم بيتحجز الأول — حساب واحد لكل رقم موبايل */
     return FS.setDoc(FS.doc(DB, 'trials', digits), {phone: digits, uid: uid, at: now})
+      .catch(function(e){
+        if(String((e && e.code) || '').indexOf('permission-denied') >= 0) throw {code: 'phone-taken'};
+        throw e;
+      })
       .then(function(){
         return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
           code: rid, ownerUid: uid, product: 'restaurant',
@@ -579,9 +614,9 @@ footer b{color:var(--muted);font-weight:700}
       .catch(function(e){
         var btn = $('doTrial');
         if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
-        var c = (e && e.code) || '';
-        if(c === 'permission-denied'){
-          fErr('الرقم ده معمول بيه حساب قبل كده. كلّمنا لو ده حسابك.');
+        var c = String((e && e.code) || '');
+        if(c === 'phone-taken' || c.indexOf('permission-denied') >= 0){
+          fErr('الرقم ده معمول بيه حساب قبل كده. دوس «عندي حساب، دخول» وادخل برقمك — أو كلّمنا لو مش فاكره.');
           return;
         }
         fErr(authErrText(e));
