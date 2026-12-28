@@ -455,19 +455,20 @@ footer b{color:var(--muted);font-weight:700}
       '<h3>تسجيل الدخول</h3>' +
       '<p class="lead">ادخل بحسابك، والنظام يفتح لك الخدمة اللي مشترك فيها.</p>' +
       (pendingSys && SYS[pendingSys] ? '<div class="pick">' + esc(SYS[pendingSys].name || 'النظام') + '</div>' : '') +
-      '<div class="field"><label>الإيميل أو رقم الموبايل</label>' +
-        '<input id="fId" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@mail.com"></div>' +
-      '<div class="field"><label>الباسورد</label>' +
-        '<input id="fPass" type="password" autocomplete="current-password" placeholder="••••••"></div>' +
+      '<form id="loginForm" method="post" action="#" autocomplete="on" novalidate>' +
+      '<div class="field"><label for="fId">الإيميل أو رقم الموبايل</label>' +
+        '<input id="fId" name="username" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@mail.com"></div>' +
+      '<div class="field"><label for="fPass">الباسورد</label>' +
+        '<input id="fPass" name="password" type="password" autocomplete="current-password" placeholder="••••••"></div>' +
       '<div class="err" id="fErr"></div>' +
-      '<button class="btn gold" id="doLogin">دخول</button>' +
-      '<div class="mini"><button class="btn link" id="toForgot">نسيت الباسورد؟</button>' +
-      '<button class="btn link" id="toSignup">معندكش حساب؟ اعمل حساب</button></div>' +
-      '<div class="hint">مفيش رسايل تحقق ولا كود على الموبايل. الباسورد وبس.</div>';
-    $('doLogin').onclick = doLogin;
+      '<button class="btn gold" id="doLogin" type="submit">دخول</button>' +
+      '<div class="mini"><button class="btn link" id="toForgot" type="button">نسيت الباسورد؟</button>' +
+      '<button class="btn link" id="toSignup" type="button">معندكش حساب؟ اعمل حساب</button></div>' +
+      '<div class="hint">مفيش رسايل تحقق ولا كود على الموبايل. الباسورد وبس.</div>' +
+      '</form>';
+    $('loginForm').addEventListener('submit', function(e){ e.preventDefault(); doLogin(); });
     $('toSignup').onclick = function(){ renderSignup(); };
     $('toForgot').onclick = function(){ renderForgot(); };
-    $('fPass').addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(); });
     openSheet();
     setTimeout(function(){ var el = $('fId'); if(el) el.focus(); }, 200);
   }
@@ -688,18 +689,20 @@ footer b{color:var(--muted);font-weight:700}
     body.innerHTML =
       '<h3>حساب جديد</h3>' +
       '<p class="lead">اعمل حساب مطعمك. بياناتك معزولة عن أي مطعم تاني، ومحدش يقدر يقراها غيرك انت وعمالك.</p>' +
-      '<div class="field"><label>اسم المطعم</label><input id="fRest" placeholder="مثال: مطعم الفرسان"></div>' +
-      '<div class="field"><label>اسمك</label><input id="fName" autocomplete="name" placeholder="اسم صاحب المطعم"></div>' +
-      '<div class="field"><label>رقم الموبايل</label><input id="fPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>' +
-      '<div class="field"><label>الإيميل (لو سجلت بالموبايل سيبه فاضي)</label>' +
-        '<input id="fEmail" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@mail.com"></div>' +
-      '<div class="field"><label>الباسورد (٦ حروف على الأقل)</label>' +
-        '<input id="fPass2" type="password" autocomplete="new-password" placeholder="••••••"></div>' +
+      '<form id="signupForm" method="post" action="#" autocomplete="on" novalidate>' +
+      '<div class="field"><label for="fRest">اسم المطعم</label><input id="fRest" name="organization" autocomplete="organization" placeholder="مثال: مطعم الفرسان"></div>' +
+      '<div class="field"><label for="fName">اسمك</label><input id="fName" name="name" autocomplete="name" placeholder="اسم صاحب المطعم"></div>' +
+      '<div class="field"><label for="fPhone">رقم الموبايل</label><input id="fPhone" name="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label for="fEmail">الإيميل (لو سجلت بالموبايل سيبه فاضي)</label>' +
+        '<input id="fEmail" name="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@mail.com"></div>' +
+      '<div class="field"><label for="fPass2">الباسورد (٦ حروف على الأقل)</label>' +
+        '<input id="fPass2" name="new-password" type="password" autocomplete="new-password" placeholder="••••••"></div>' +
       '<div class="err" id="fErr"></div>' +
-      '<button class="btn gold" id="doSignup">إنشاء الحساب</button>' +
-      '<div class="mini"><button class="btn link" id="toLogin">عندي حساب، دخول</button></div>' +
-      '<div class="hint">عيادة؟ نظام العيادات بيسجل حسابه من جواه، والحساب بيفتح هنا برضه.</div>';
-    $('doSignup').onclick = doSignup;
+      '<button class="btn gold" id="doSignup" type="submit">إنشاء الحساب</button>' +
+      '<div class="mini"><button class="btn link" id="toLogin" type="button">عندي حساب، دخول</button></div>' +
+      '<div class="hint">عيادة؟ نظام العيادات بيسجل حسابه من جواه، والحساب بيفتح هنا برضه.</div>' +
+      '</form>';
+    $('signupForm').addEventListener('submit', function(e){ e.preventDefault(); doSignup(); });
     $('toLogin').onclick = closeSheet;
     setTimeout(function(){ var el = $('fRest'); if(el) el.focus(); }, 160);
     openSheet();
