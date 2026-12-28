@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060a">
+<title>الفرسان — بوابة الأنظمة</title>
+<meta name="description" content="بوابة الفرسان: دخول واحد لأنظمة المطاعم والعيادات والمراقبة — إيميلك أو رقم موبايلك والباسورد.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="application-name" content="الفرسان">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الفرسان">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#06060a; --panel:#0f0f16; --panel2:#15151e; --panel3:#1c1c26;
+  --gold:#d9b25f; --gold2:#f6dfa0; --gold3:#a87f2c;
+  --txt:#f4f0e6; --muted:#9b9484;
+  --line:rgba(217,178,95,.18); --line2:rgba(217,178,95,.40);
+  --ok:#3ec98a; --warn:#e8a33d; --bad:#e0655c;
+  --r:20px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--txt); min-height:100vh;
+  -webkit-font-smoothing:antialiased; overflow-x:clip;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(900px 560px at 88% -12%, rgba(217,178,95,.13), transparent 62%),
+    radial-gradient(760px 480px at 4% 106%, rgba(217,178,95,.07), transparent 64%),
+    radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:auto,auto,26px 26px;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit;font-size:16px}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 40px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(6,6,10,.86);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.top-in{max-width:720px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:9px;min-width:0}
+.mark img{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);object-fit:cover}
+.mark b{font-size:17px;font-weight:800;letter-spacing:.2px;
+  background:linear-gradient(180deg,#fff8e6,var(--gold) 60%,var(--gold3));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.mark span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.chip{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line2);color:var(--gold2);
+  background:rgba(217,178,95,.08);white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+.chip.on{color:var(--txt);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(62,201,138,.18);flex:0 0 auto}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:24px 0 4px;text-align:center}
+.hero h1{margin:0;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:.2px;
+  background:linear-gradient(180deg,#fff8e6,var(--gold) 62%,var(--gold3));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:8px auto 0;max-width:420px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.crest{position:absolute;inset-inline-start:50%;top:-16px;transform:translateX(50%);width:min(80vw,340px);
+  height:196px;pointer-events:none;user-select:none;z-index:-1;opacity:.38;
+  background:url(crest-header.webp) no-repeat center top/contain;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 92%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 40%,transparent 92%)}
+
+/* ---------- cards ---------- */
+.cards{display:grid;gap:12px;margin-top:20px}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr 1fr;gap:14px}}
+.sys{
+  position:relative;display:flex;align-items:flex-start;gap:13px;text-align:start;width:100%;
+  padding:15px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--panel);
+  box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.sys:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.sys:active{transform:scale(.985)}
+.sys .ico{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,rgba(246,223,160,.22),rgba(217,178,95,.05));
+  color:var(--gold2)}
+.sys .ico svg{width:23px;height:23px;display:block}
+.sys .txt{min-width:0;flex:1 1 auto}
+.sys .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sys .row b{font-size:16px;font-weight:800}
+.tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);
+  color:var(--gold2);background:rgba(217,178,95,.10);white-space:nowrap}
+.tag.live{color:#bdf3d7;border-color:rgba(62,201,138,.45);background:rgba(62,201,138,.12)}
+.tag.soon{color:var(--warn);border-color:rgba(232,163,61,.45);background:rgba(232,163,61,.10)}
+.sys .desc{display:block;margin-top:5px;font-size:12.6px;line-height:1.65;color:var(--muted)}
+.sys .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.sys .chips i{font-style:normal;font-size:11px;padding:4px 9px;border-radius:8px;color:#cfc7b6;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.sys .go{flex:0 0 auto;align-self:center;color:var(--gold);opacity:.8}
+.sys .go svg{width:18px;height:18px;display:block}
+
+/* ---------- forms (sheet) ---------- */
+.pick{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 12px;border-radius:11px;
+  border:1px solid var(--line2);background:rgba(217,178,95,.10);font-size:12.3px;font-weight:700;color:var(--gold2)}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);
+  background:var(--panel3);color:var(--txt);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--line2)}
+.field input[dir=ltr]{text-align:left}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;
+  border-radius:13px;font-size:15px;font-weight:800;transition:.16s}
+.btn.gold{color:#14100a;background:linear-gradient(180deg,var(--gold2),var(--gold));border:1px solid var(--gold3);
+  box-shadow:0 12px 26px rgba(217,178,95,.22)}
+.btn.gold:active{transform:scale(.99)}
+.btn.ghost{color:var(--gold2);border:1px solid var(--line2);background:rgba(217,178,95,.06)}
+.btn.link{background:none;border:0;color:var(--muted);font-size:12.5px;padding:10px;width:auto;font-weight:700}
+.err{min-height:17px;font-size:12.5px;color:var(--bad);margin:2px 0 8px;line-height:1.6}
+.mini{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.hint{font-size:11.5px;color:#7d776a;line-height:1.7;text-align:center;margin-top:8px}
+.sep{height:1px;background:var(--line);margin:13px 0}
+/* ---------- note / footer ---------- */
+.note{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:12px 14px;border-radius:14px;
+  border:1px dashed var(--line2);background:rgba(217,178,95,.05);font-size:12.3px;line-height:1.75;color:#cfc7b6}
+.note svg{width:17px;height:17px;flex:0 0 auto;color:var(--gold);margin-top:2px}
+footer{margin-top:24px;text-align:center;font-size:11.5px;color:#6f6a5f;line-height:1.9}
+footer b{color:var(--muted);font-weight:700}
+
+/* ---------- sheet ---------- */
+.back{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.back.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:61;inset-inline:0;bottom:0;max-height:92vh;overflow-y:auto;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border-top:1px solid var(--line2);
+  border-radius:22px 22px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 -20px 50px rgba(0,0,0,.6)}
+.sheet.on{transform:translateY(0)}
+@media(min-width:760px){.sheet{inset-inline:auto;left:50%;transform:translate(-50%,102%);width:440px;bottom:24px;border-radius:22px}
+  .sheet.on{transform:translate(-50%,0)}}
+.grab{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);margin:6px auto 14px}
+.sheet h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.sheet .lead{margin:0 0 14px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+
+/* ---------- opening overlay ---------- */
+.open{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(4,4,8,.94);text-align:center;padding:24px}
+.open.on{display:grid}
+.open .ring{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;
+  border:2px solid rgba(217,178,95,.22);border-top-color:var(--gold);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.open b{display:block;font-size:17px;font-weight:800}
+.open span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;z-index:90;inset-inline:16px;bottom:26px;margin:0 auto;max-width:420px;
+  padding:12px 16px;border-radius:14px;border:1px solid var(--line2);background:#171720;color:var(--txt);
+  font-size:13px;line-height:1.6;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(14px);pointer-events:none;transition:.22s}
+.toast.on{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="mark">
+      <img src="icon-192.png" alt="الفرسان">
+      <div><b>الفرسان</b><span>بوابة الأنظمة</span></div>
+    </div>
+    <button class="chip" id="userChip" style="display:none"></button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="crest"></div>
+    <h1>أنظمة الفرسان</h1>
+    <p>أنظمة إدارة للمطاعم والعيادات والمراقبة.</p>
+  </div>
+
+  <div class="cards">
+    <button class="sys" data-key="restaurant">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 3 3h0a3 3 0 0 0 3-3V3"/><path d="M7 13v8"/><path d="M17 3c-1.6 1.4-2.4 3.2-2.4 5.2 0 1.5.8 2.6 2.4 3v9.8"/></svg></span>
+      <span class="txt">
+        <span class="row"><b>نظام المطاعم</b><em class="tag live">شغال</em></span>
+        <span class="desc">ترابيزات، أوردرات، شاشة مطبخ، فاتورة، تقارير، ومنيو QR للعميل.</span>
+        <span class="chips"><i>ترابيزات</i><i>مطبخ</i><i>فاتورة</i><i>تقارير</i></span>
+      </span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+    </button>
+
+    <button class="sys" data-key="clinic">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v5a3 3 0 0 0 6 0V3"/><path d="M9 3v18"/><path d="M15 3v9a4 4 0 0 0 4 4h1"/><circle cx="20" cy="18" r="2.4"/></svg></span>
+      <span class="txt">
+        <span class="row"><b>نظام العيادات</b><em class="tag live">شغال</em></span>
+        <span class="desc">مواعيد وحجز، ملف المريض وتاريخه، الفاتورة، وتقارير العيادة.</span>
+        <span class="chips"><i>مواعيد</i><i>ملف المريض</i><i>فاتورة</i></span>
+      </span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+    </button>
+
+    <button class="sys" data-key="monitor">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+      <span class="txt">
+        <span class="row"><b>نظام المراقبة</b><em class="tag live">شغال</em></span>
+        <span class="desc">شاشة الفريق: كل عامل وأرقامه، الخصومات، الإلغاءات، وتقرير الشيفت.</span>
+        <span class="chips"><i>الفريق</i><i>الخصومات</i><i>الشيفت</i></span>
+      </span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+    </button>
+  </div>
+
+  <footer>
+    <b>الفرسان</b> — أنظمة إدارة للمطاعم والعيادات<br>
+    من وكالة الفرسان للتسويق الإلكتروني والاستثمار العقاري
+  </footer>
+</div>
+
+<div class="back" id="back"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div class="open" id="opening">
+  <div>
+    <div class="ring"></div>
+    <b id="openTitle">بندخلك على النظام</b>
+    <span>ثانية واحدة…</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="cloud-config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var HUB = window.FURSAN_HUB || {};
+  var SYS = HUB.systems || {};
+  var FB = HUB.firebase || {};
+
+  var authMod = null, FS = null, auth = null, DB = null;
+  var user = null, member = null, product = '';
+  var pendingSys = null;
+  var booted = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var sheet = $('sheet'), back = $('back'), body = $('sheetBody');
+  var toastEl = $('toast'), toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 3200);
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  /* ---------- firebase ---------- */
+  function ensureFirebase(){
+    if(auth) return Promise.resolve();
+    return Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+    ]).then(function(mods){
+      var appMod = mods[0], aMod = mods[1], fMod = mods[2];
+      authMod = aMod; FS = fMod;
+      var app = appMod.initializeApp(FB);
+      auth = aMod.getAuth(app);
+      DB = fMod.getFirestore(app);
+      return aMod.setPersistence(auth, aMod.browserLocalPersistence).catch(function(){});
+    });
+  }
+
+  function readProfile(uid){
+    return FS.getDoc(FS.doc(DB, 'members', uid)).then(function(snap){
+      if(!snap || !snap.exists()) return {member: null, product: ''};
+      var m = snap.data();
+      return FS.getDoc(FS.doc(DB, 'restaurants', m.rid)).then(function(rs){
+        return {member: m, product: (rs && rs.exists()) ? String(rs.data().product || '') : ''};
+      }).catch(function(){ return {member: m, product: ''}; });
+    }).catch(function(e){ console.warn('member', e); return {member: null, product: ''}; });
+  }
+
+  /* الخدمة اللي الحساب مشترك فيها: العيادة بتبقى restaurants/{rid}.product = clinic */
+  function entitled(key){
+    if(!member) return false;
+    if(key === 'clinic') return product === 'clinic';
+    return product !== 'clinic';
+  }
+
+  /* ---------- الأرقام ---------- */
+  function phoneDigits(v){
+    var d = String(v || '').replace(/[^\d]/g, '');
+    if(!d) return '';
+    if(d.indexOf('00') === 0) d = d.slice(2);
+    if(d.indexOf('20') === 0 && d.length >= 12) return d;
+    if(d.charAt(0) === '0' && d.length === 11) return '20' + d.slice(1);
+    return d;
+  }
+  function phoneAlias(digits){ return digits + '@phone.fursan.app'; }
+  function isPhone(v){ return String(v || '').indexOf('@') < 0 && phoneDigits(v).length >= 8; }
+  function aliasMap(){
+    try { return JSON.parse(localStorage.getItem('fursan_phone_alias') || '{}') || {}; } catch(e){ return {}; }
+  }
+  function rememberAlias(digits, email){
+    if(!digits || !email) return;
+    try {
+      var m = aliasMap(); m[digits] = email;
+      localStorage.setItem('fursan_phone_alias', JSON.stringify(m));
+    } catch(e){}
+  }
+  function resolveEmail(id){
+    var v = String(id || '').trim();
+    if(v.indexOf('@') > -1) return v.toLowerCase();
+    var d = phoneDigits(v);
+    if(!d) return '';
+    var m = aliasMap();
+    return (m[d] || phoneAlias(d));
+  }
+
+  function authErrText(e){
+    var c = (e && e.code) || '';
+    if(c.indexOf('email-already-in-use') >= 0) return 'الإيميل أو الرقم ده متسجل بالفعل. جرّب تدخل بيه.';
+    if(c.indexOf('invalid-email') >= 0) return 'الإيميل أو الرقم مش مظبوط.';
+    if(c.indexOf('weak-password') >= 0) return 'الباسورد ضعيف، خليه ٦ حروف على الأقل.';
+    if(c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0 || c.indexOf('user-not-found') >= 0)
+      return 'البيانات غلط. راجع الإيميل أو الرقم والباسورد.';
+    if(c.indexOf('too-many-requests') >= 0) return 'محاولات كتير. استنى دقيقة وجرّب تاني.';
+    if(c.indexOf('network') >= 0) return 'النت مش شغال. جرّب تاني.';
+    return 'حصلت مشكلة: ' + ((e && e.message) || c || 'جرّب تاني');
+  }
+
+  /* ---------- الرسم ---------- */
+  function renderChip(){
+    var chip = $('userChip');
+    if(user){
+      var name = (member && member.name) || user.email || 'حسابي';
+      chip.className = 'chip on';
+      chip.style.display = '';
+      chip.innerHTML = '<span class="dot"></span>' + esc(name);
+    } else {
+      chip.style.display = 'none';
+      chip.innerHTML = '';
+    }
+  }
+
+  function openSheet(){ back.classList.add('on'); sheet.classList.add('on'); }
+  function closeSheet(){ back.classList.remove('on'); sheet.classList.remove('on'); }
+
+  function renderLogin(){
+    body.innerHTML =
+      '<h3>تسجيل الدخول</h3>' +
+      '<p class="lead">ادخل بحسابك، والنظام يفتح لك الخدمة اللي مشترك فيها.</p>' +
+      (pendingSys && SYS[pendingSys] ? '<div class="pick">هتدخل على ' + esc(SYS[pendingSys].name || 'النظام') + ' بعد الدخول</div>' : '') +
+      '<div class="field"><label>الإيميل أو رقم الموبايل</label>' +
+        '<input id="fId" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@mail.com"></div>' +
+      '<div class="field"><label>الباسورد</label>' +
+        '<input id="fPass" type="password" autocomplete="current-password" placeholder="••••••"></div>' +
+      '<div class="err" id="fErr"></div>' +
+      '<button class="btn gold" id="doLogin">دخول</button>' +
+      '<div class="mini"><button class="btn link" id="toForgot">نسيت الباسورد؟</button>' +
+      '<button class="btn link" id="toSignup">معندكش حساب؟ اعمل حساب</button></div>' +
+      '<div class="hint">مفيش رسايل تحقق ولا كود على الموبايل. الباسورد وبس.</div>';
+    $('doLogin').onclick = doLogin;
+    $('toSignup').onclick = function(){ renderSignup(); };
+    $('toForgot').onclick = function(){ renderForgot(); };
+    $('fPass').addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(); });
+    openSheet();
+    setTimeout(function(){ var el = $('fId'); if(el) el.focus(); }, 200);
+  }
+
+  function renderSignup(){
+    body.innerHTML =
+      '<h3>حساب جديد</h3>' +
+      '<p class="lead">اعمل حساب مطعمك. بياناتك معزولة عن أي مطعم تاني، ومحدش يقدر يقراها غيرك انت وعمالك.</p>' +
+      '<div class="field"><label>اسم المطعم</label><input id="fRest" placeholder="مثال: مطعم الفرسان"></div>' +
+      '<div class="field"><label>اسمك</label><input id="fName" autocomplete="name" placeholder="اسم صاحب المطعم"></div>' +
+      '<div class="field"><label>رقم الموبايل</label><input id="fPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label>الإيميل (لو سجلت بالموبايل سيبه فاضي)</label>' +
+        '<input id="fEmail" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@mail.com"></div>' +
+      '<div class="field"><label>الباسورد (٦ حروف على الأقل)</label>' +
+        '<input id="fPass2" type="password" autocomplete="new-password" placeholder="••••••"></div>' +
+      '<div class="err" id="fErr"></div>' +
+      '<button class="btn gold" id="doSignup">إنشاء الحساب</button>' +
+      '<div class="mini"><button class="btn link" id="toLogin">عندي حساب، دخول</button></div>' +
+      '<div class="hint">عيادة؟ نظام العيادات بيسجل حسابه من جواه، والحساب بيفتح هنا برضه.</div>';
+    $('doSignup').onclick = doSignup;
+    $('toLogin').onclick = closeSheet;
+    setTimeout(function(){ var el = $('fRest'); if(el) el.focus(); }, 160);
+    openSheet();
+  }
+
+  function renderForgot(){
+    body.innerHTML =
+      '<h3>نسيت الباسورد</h3>' +
+      '<p class="lead">اكتب إيميلك، وهنبعتلك لينك تعمل بيه باسورد جديد.</p>' +
+      '<div class="field"><label>الإيميل</label><input id="fReset" inputmode="email" dir="ltr" autocomplete="email"></div>' +
+      '<div class="err" id="fErr"></div>' +
+      '<button class="btn gold" id="doReset">ابعت اللينك</button>' +
+      '<div class="mini"><button class="btn link" id="toLogin2">رجوع</button></div>';
+    $('doReset').onclick = doReset;
+    $('toLogin2').onclick = closeSheet;
+    openSheet();
+  }
+
+  function renderAccount(){
+    var name = (member && member.name) || (user && user.email) || 'حسابي';
+    body.innerHTML =
+      '<h3>' + esc(name) + '</h3>' +
+      '<p class="lead">' + esc(user && user.email ? user.email : '') + '</p>' +
+      '<button class="btn ghost" id="doLogout">تسجيل الخروج</button>' +
+      '<div class="mini"><button class="btn link" id="closeAcc">إغلاق</button></div>';
+    $('doLogout').onclick = doLogout;
+    $('closeAcc').onclick = closeSheet;
+    openSheet();
+  }
+
+  /* ---------- الإجراءات ---------- */
+  function fErr(msg){ var e = $('fErr'); if(e) e.textContent = msg || ''; }
+
+  function doLogin(){
+    var id = ($('fId') && $('fId').value || '').trim();
+    var pass = ($('fPass') && $('fPass').value || '');
+    if(!id || !pass){ fErr('اكتب الإيميل أو الرقم والباسورد'); return; }
+    var email = resolveEmail(id);
+    fErr('');
+    var btn = $('doLogin');
+    if(btn){ btn.disabled = true; btn.textContent = 'بيدخل…'; }
+    ensureFirebase().then(function(){
+      return authMod.signInWithEmailAndPassword(auth, email, pass);
+    }).then(function(){
+      var d = phoneDigits(id);
+      if(id.indexOf('@') < 0 && d) rememberAlias(d, email);
+      return afterAuth();
+    }).catch(function(e){
+      if(btn){ btn.disabled = false; btn.textContent = 'دخول'; }
+      if(isPhone(id)) fErr('مفيش حساب بالرقم ده. جرّب الإيميل، أو اعمل حساب بالرقم.');
+      else fErr(authErrText(e));
+    });
+  }
+
+  function newRestCode(){
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = 'FRS-';
+    for(var i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)];
+    return c;
+  }
+
+  function seed(){
+    var cats = [
+      {id:'c1', name:'مشويات', ic:'🍖'},
+      {id:'c2', name:'مقبلات', ic:'🥗'},
+      {id:'c3', name:'وجبات',  ic:'🍛'},
+      {id:'c4', name:'مشروبات', ic:'🥤'},
+      {id:'c5', name:'حلويات', ic:'🍮'}
+    ];
+    var menu = [
+      {id:'m1', cat:'c1', name:'كباب لحم',        price:180, desc:'لحم بلدي مشوي على الفحم', ic:'🍢'},
+      {id:'m2', cat:'c1', name:'فراخ مشوية',      price:150, desc:'نصف فرخة مع تومية', ic:'🍗'},
+      {id:'m3', cat:'c1', name:'ريش ضاني',        price:240, desc:'ريش مشوية بالتوابل', ic:'🍖'},
+      {id:'m4', cat:'c2', name:'طحينة',           price:25,  desc:'طحينة بلدي بالليمون', ic:'🥣'},
+      {id:'m5', cat:'c2', name:'سلطة خضراء',      price:35,  desc:'خضار طازة', ic:'🥗'},
+      {id:'m6', cat:'c2', name:'محمّرة',          price:40,  desc:'فلفل وطماطم بالمكسرات', ic:'🌶️'},
+      {id:'m7', cat:'c3', name:'وجبة كباب كاملة', price:220, desc:'كباب + أرز + سلطة + عيش', ic:'🍛'},
+      {id:'m8', cat:'c3', name:'وجبة فراخ',       price:190, desc:'فراخ + أرز + طحينة', ic:'🍚'},
+      {id:'m9', cat:'c4', name:'مياه',            price:10,  desc:'٦٠٠ مل', ic:'💧'},
+      {id:'m10',cat:'c4', name:'بيبسي',           price:20,  desc:'كانز', ic:'🥤'},
+      {id:'m11',cat:'c4', name:'شاي',             price:15,  desc:'شاي بالنعناع', ic:'🍵'},
+      {id:'m12',cat:'c5', name:'أم علي',          price:60,  desc:'حلو شرقي سخن', ic:'🍮'},
+      {id:'m13',cat:'c5', name:'بسبوسة',          price:45,  desc:'بسبوسة بالقشطة', ic:'🍰'}
+    ];
+    var tables = [1,2,3,4,5,6,7,8].map(function(n){ return {id:'t' + n, name:String(n), seats: n > 6 ? 6 : 4}; });
+    return {cats: cats, menu: menu, tables: tables};
+  }
+
+  function doSignup(){
+    var rest = ($('fRest') && $('fRest').value || '').trim();
+    var name = ($('fName') && $('fName').value || '').trim();
+    var phoneRaw = ($('fPhone') && $('fPhone').value || '').trim();
+    var emailRaw = ($('fEmail') && $('fEmail').value || '').trim();
+    var pass = ($('fPass2') && $('fPass2').value || '');
+    if(!rest){ fErr('اكتب اسم المطعم'); return; }
+    if(!name){ fErr('اكتب اسمك'); return; }
+    if(!emailRaw && !phoneRaw){ fErr('اكتب إيميل أو رقم موبايل'); return; }
+    if(pass.length < 6){ fErr('الباسورد ٦ حروف على الأقل'); return; }
+    var digits = phoneDigits(phoneRaw);
+    var email = emailRaw ? emailRaw.toLowerCase() : phoneAlias(digits);
+    var btn = $('doSignup');
+    if(btn){ btn.disabled = true; btn.textContent = 'بيعمل الحساب…'; }
+    fErr('');
+    var uid = null, rid = newRestCode(), s = seed();
+    ensureFirebase().then(function(){
+      return authMod.createUserWithEmailAndPassword(auth, email, pass);
+    }).then(function(cred){
+      uid = cred.user.uid;
+      var settings = {name: rest, phone: phoneRaw || '', service: 12, counter: 1001, vat: 14, trn: '', mapsUrl: ''};
+      return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
+        code: rid, ownerUid: uid, product: 'restaurant', cats: s.cats, menu: s.menu, tables: s.tables,
+        settings: settings, updatedAt: Date.now()
+      });
+    }).then(function(){
+      return FS.setDoc(FS.doc(DB, 'members', uid), {
+        uid: uid, rid: rid, role: 'owner', name: name, email: email,
+        phone: digits || '', at: Date.now()
+      });
+    }).then(function(){
+      if(!emailRaw && digits) rememberAlias(digits, email);
+      pendingSys = pendingSys || 'restaurant';
+      return afterAuth();
+    }).catch(function(e){
+      if(btn){ btn.disabled = false; btn.textContent = 'إنشاء الحساب'; }
+      fErr(authErrText(e));
+    });
+  }
+
+  function doReset(){
+    var email = ($('fReset') && $('fReset').value || '').trim();
+    if(!email || email.indexOf('@') < 0){ fErr('اكتب إيميلك'); return; }
+    fErr('');
+    ensureFirebase().then(function(){
+      return authMod.sendPasswordResetEmail(auth, email);
+    }).then(function(){
+      closeSheet();
+      toast('بعتنا لينك على ' + email + ' تعمل بيه باسورد جديد.');
+    }).catch(function(e){ fErr(authErrText(e)); });
+  }
+
+  function doLogout(){
+    authMod.signOut(auth).then(function(){
+      member = null; user = null; product = '';
+      renderChip(); closeSheet();
+      toast('تم تسجيل الخروج');
+    });
+  }
+
+  /* ---------- التوجيه ---------- */
+  function go(url){
+    $('opening').classList.add('on');
+    setTimeout(function(){ location.href = url; }, 700);
+  }
+
+  function afterAuth(){
+    return readProfile(user.uid).then(function(pf){
+      member = pf.member; product = pf.product;
+      renderChip();
+      var target = pendingSys || (member ? (product === 'clinic' ? 'clinic' : 'restaurant') : null);
+      pendingSys = null;
+      if(!target){ closeSheet(); toast('تم الدخول.'); return; }
+      return enter(target);
+    });
+  }
+
+  function enter(key){
+    var s = SYS[key];
+    if(!s){ closeSheet(); return; }
+    if(s.status !== 'live'){
+      closeSheet();
+      toast(s.soonMsg || 'النظام ده لسه بيتعمل. هتلاقيه هنا أول ما يخلص.');
+      return;
+    }
+    if(s.gate && !entitled(key)){ closeSheet(); showNoAccess(key); return; }
+    closeSheet();
+    go(s.url);
+  }
+
+  function showNoAccess(key){
+    var s = SYS[key] || {};
+    body.innerHTML =
+      '<h3>الخدمة دي مش في اشتراكك</h3>' +
+      '<p class="lead">' + esc(s.name || 'الخدمة') + ' مش مشترك فيها على الحساب ده. لو عندك اشتراك في خدمة تانية، ادخل عليها من كارتها.</p>' +
+      '<button class="btn gold" id="noAccSignup">افتح حساب مطعم جديد</button>' +
+      '<div class="mini"><button class="btn link" id="noAccSwitch">الدخول بحساب تاني</button>' +
+      '<button class="btn link" id="noAccClose">إغلاق</button></div>';
+    $('noAccSignup').onclick = function(){ closeSheet(); renderSignup(); };
+    $('noAccSwitch').onclick = function(){
+      authMod.signOut(auth).then(function(){
+        user = null; member = null; product = '';
+        renderChip();
+        pendingSys = key;
+        renderLogin();
+      });
+    };
+    $('noAccClose').onclick = closeSheet;
+    openSheet();
+  }
+
+  function tapSystem(key){
+    pendingSys = key;
+    if(!user){ renderLogin(); return; }
+    enter(key);
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    Array.prototype.forEach.call(document.querySelectorAll('.sys'), function(el){
+      el.addEventListener('click', function(){ tapSystem(el.getAttribute('data-key')); });
+    });
+    $('userChip').addEventListener('click', function(){
+      if(user) renderAccount();
+    });
+    back.addEventListener('click', closeSheet);
+
+    ensureFirebase().then(function(){
+      authMod.onAuthStateChanged(auth, function(u){
+        user = u || null;
+        if(!u){ member = null; renderChip(); return; }
+        readProfile(u.uid).then(function(pf){ member = pf.member; product = pf.product; renderChip(); });
+      });
+    }).catch(function(e){ console.warn('firebase boot', e); });
+
+    if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      });
+    }
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
