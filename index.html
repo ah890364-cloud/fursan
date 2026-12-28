@@ -68,6 +68,19 @@ input{font-family:inherit;font-size:16px}
   background:linear-gradient(180deg,#fff8e6,var(--gold) 62%,var(--gold3));
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:8px auto 0;max-width:420px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.hero .trial{display:block;margin:18px auto 0;max-width:340px}
+.hero .trialnote{margin:9px auto 0;font-size:12px;color:var(--muted);line-height:1.6}
+.hero .trialnote b{color:var(--gold2);font-weight:700}
+.optbox{margin:12px 0 4px;padding:12px 13px;border-radius:14px;border:1px dashed var(--line2);
+  background:rgba(217,178,95,.05)}
+.optbox .oh{font-size:12.3px;font-weight:800;color:var(--gold2);margin-bottom:3px}
+.optbox .os{font-size:11.5px;color:var(--muted);line-height:1.65;margin-bottom:9px}
+.optbox .field{margin-bottom:8px}
+.optbox .field:last-child{margin-bottom:0}
+.step{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.4px;color:var(--muted);line-height:1.6}
+.step b{color:var(--gold2);flex:0 0 auto}
+.wa-open{display:block;text-align:center;text-decoration:none}
 .crest{position:absolute;inset-inline-start:50%;top:-16px;transform:translateX(50%);width:min(80vw,340px);
   height:196px;pointer-events:none;user-select:none;z-index:-1;opacity:.38;
   background:url(crest-header.webp) no-repeat center top/contain;
@@ -180,6 +193,8 @@ footer b{color:var(--muted);font-weight:700}
     <div class="crest"></div>
     <h1>أنظمة الفرسان</h1>
     <p>أنظمة إدارة للمطاعم والعيادات والمراقبة.</p>
+    <button class="btn gold trial" id="trialCta">جرّب ٧ أيام مجانًا</button>
+    <p class="trialnote">اسمك ورقمك وبس. <b>من غير كارت ومن غير كود.</b> الحساب يفتح على طول.</p>
   </div>
 
   <div class="cards">
@@ -237,6 +252,7 @@ footer b{color:var(--muted);font-weight:700}
 <div class="toast" id="toast"></div>
 
 <script src="cloud-config.js"></script>
+<script src="otp.js"></script>
 <script>
 (function(){
   'use strict';
@@ -380,6 +396,151 @@ footer b{color:var(--muted);font-weight:700}
     setTimeout(function(){ var el = $('fId'); if(el) el.focus(); }, 200);
   }
 
+  /* ---------- التجربة المجانية ---------- */
+  var TRIAL_DAYS = 7, TRIAL_ORDERS = 20;
+
+  function trialSub(days){
+    var d = Number(days) || TRIAL_DAYS, now = Date.now();
+    return {
+      plan:'trial', planLabel:'تجربة ' + d + ' أيام', status:'active',
+      start: now, end: now + d * 86400000,
+      lastPay:0, lastPlan:'', amount:0, payCount:0, trial:true
+    };
+  }
+  function deviceId(){
+    try{
+      var k = 'fursan_dev', v = localStorage.getItem(k);
+      if(!v){
+        v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    }catch(e){ return ''; }
+  }
+  function localPhone(digits){
+    var d = String(digits || '');
+    if(d.indexOf('20') === 0 && d.length >= 12) return '0' + d.slice(2);
+    return d;
+  }
+
+  function renderTrial(){
+    body.innerHTML =
+      '<h3>جرّب ٧ أيام مجانًا</h3>' +
+      '<p class="lead">اكتب اسم المطعم واسمك ورقم موبايلك، والنظام يفتح على طول. ٧ أيام كاملة تجرب فيها كل حاجة.</p>' +
+      '<div class="field"><label>اسم المطعم</label><input id="tRest" placeholder="مثال: مطعم الفرسان" autocomplete="organization"></div>' +
+      '<div class="field"><label>اسمك</label><input id="tName" placeholder="اسم صاحب المطعم" autocomplete="name"></div>' +
+      '<div class="field"><label>رقم الموبايل</label><input id="tPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel"></div>' +
+      '<div class="optbox">' +
+        '<div class="oh">تحب تفتح حسابك من أي موبايل؟ (اختياري)</div>' +
+        '<div class="os">سيبها فاضية وانت داخل على طول. لو حددت كود سري، هتقدر تدخل من أي موبايل برقمك والكود.</div>' +
+        '<div class="field"><label>كود سري ٦ أرقام</label><input id="tPin" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" style="text-align:center;letter-spacing:6px"></div>' +
+        '<div class="field"><label>إيميل (لو عايز تسترجع الكود لو نسيته)</label><input id="tEmail" inputmode="email" dir="ltr" placeholder="name@mail.com" autocomplete="email"></div>' +
+      '</div>' +
+      '<div class="err" id="fErr"></div>' +
+      '<button class="btn gold" id="doTrial">افتح التجربة</button>' +
+      '<div class="mini"><button class="btn link" id="tToLogin">عندي حساب، دخول</button></div>' +
+      '<div class="hint">بعد ٧ أيام الحساب بيقفل لوحده، وشاشة القفل فيها أرقامنا وواتساب عشان تجدد.</div>';
+    $('doTrial').onclick = doTrial;
+    $('tToLogin').onclick = function(){ renderLogin(); };
+    setTimeout(function(){ var el = $('tRest'); if(el) el.focus(); }, 160);
+    openSheet();
+  }
+
+  function doTrial(){
+    var rest = ($('tRest') && $('tRest').value || '').trim();
+    var name = ($('tName') && $('tName').value || '').trim();
+    var phoneRaw = ($('tPhone') && $('tPhone').value || '').trim();
+    var pin = ($('tPin') && $('tPin').value || '').replace(/\D/g, '');
+    var emailRaw = ($('tEmail') && $('tEmail').value || '').trim().toLowerCase();
+    var digits = phoneDigits(phoneRaw);
+    if(!rest){ fErr('اكتب اسم المطعم'); return; }
+    if(!name){ fErr('اكتب اسمك'); return; }
+    if(digits.length < 10){ fErr('اكتب رقم موبايل صح'); return; }
+    if(pin && pin.length !== 6){ fErr('الكود السري لازم ٦ أرقام (أو سيبه فاضي)'); return; }
+    if(emailRaw && emailRaw.indexOf('@') < 1){ fErr('الإيميل مش مظبوط'); return; }
+    fErr('');
+    var btn = $('doTrial');
+    if(btn){ btn.disabled = true; btn.textContent = 'بنجهز حسابك…'; }
+    var loginEmail = pin ? (emailRaw || phoneAlias(digits)) : '';
+    ensureFirebase().then(function(){
+      if(auth.currentUser) return null;
+      return pin ? authMod.createUserWithEmailAndPassword(auth, loginEmail, pin)
+                 : authMod.signInAnonymously(auth);
+    }).then(function(){
+      var OTP = window.FURSAN_OTP;
+      if(OTP && OTP.mode() === 'wa') return verifyStep(digits);
+      return null;
+    }).then(function(){
+      return createTrial(rest, name, digits, {email: emailRaw, loginEmail: loginEmail, pin: !!pin});
+    }).catch(function(e){
+      if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
+      fErr(authErrText(e));
+    });
+  }
+
+  /* خطوة التحقق — بتشتغل بس لما يتحوّل وضع التحقق في cloud-config.js */
+  function verifyStep(digits){
+    return new Promise(function(resolve, reject){
+      var OTP = window.FURSAN_OTP;
+      OTP.start(digits).then(function(st){
+        if(!st || st.mode === 'off'){ resolve(); return; }
+        body.innerHTML =
+          '<h3>أكّد رقمك على واتساب</h3>' +
+          '<p class="lead">هنبعتلك كود على واتساب. دوس الزرار، وابعت الرسالة الجاهزة من رقمك.</p>' +
+          '<div class="step"><b>١</b><span>دوس «افتح واتساب» وابعت الرسالة اللي جاهزة.</span></div>' +
+          '<div class="step"><b>٢</b><span>هيوصلك كود ٦ أرقام على نفس المحادثة. اكتبه تحت.</span></div>' +
+          '<a class="btn gold wa-open" href="' + esc(st.waLink || '') + '" target="_blank" rel="noopener">افتح واتساب</a>' +
+          '<div class="field" style="margin-top:12px"><label>كود التحقق</label>' +
+            '<input id="vCode" inputmode="numeric" dir="ltr" maxlength="6" placeholder="000000"></div>' +
+          '<div class="err" id="fErr"></div>' +
+          '<button class="btn gold" id="doVerify">تأكيد وفتح الحساب</button>';
+        $('doVerify').onclick = function(){
+          var code = ($('vCode') && $('vCode').value || '').replace(/\D/g, '');
+          if(code.length !== 6){ fErr('اكتب الكود الـ٦ أرقام'); return; }
+          $('doVerify').disabled = true; $('doVerify').textContent = 'بنتحقق…';
+          OTP.check(digits, st.token, code).then(function(ok){
+            if(!ok){ fErr('الكود غلط. راجع الرسالة وجرب تاني.'); $('doVerify').disabled = false; $('doVerify').textContent = 'تأكيد وفتح الحساب'; return; }
+            resolve();
+          }, function(){ reject({message:'التحقق مش شغال دلوقتي'}); });
+        };
+      }, function(){ resolve(); });   /* لو خدمة التحقق واقعة، منوقفش البيع */
+    });
+  }
+
+  function createTrial(rest, name, digits, opt){
+    opt = opt || {};
+    var uid = auth.currentUser.uid;
+    var rid = newRestCode(), s = seed(), now = Date.now();
+    var settings = {name: rest, phone: localPhone(digits), service: 12, counter: 1001, vat: 14, trn: '', mapsUrl: ''};
+    return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
+      code: rid, ownerUid: uid, product: 'restaurant',
+      ownerPhone: digits, ownerName: name,
+      cats: s.cats, menu: s.menu, tables: s.tables,
+      settings: settings,
+      sub: trialSub(TRIAL_DAYS),
+      usage: {orders: 0, cap: TRIAL_ORDERS, at: now},
+      ownerEmail: opt.email || '',
+      trial: {phone: digits, device: deviceId(), at: now},
+      createdAt: now, updatedAt: now
+    }).then(function(){
+      return FS.setDoc(FS.doc(DB, 'members', uid), {
+        uid: uid, rid: rid, role: 'owner', name: name, phone: digits,
+        email: opt.loginEmail || '', recoverEmail: opt.email || '', at: now
+      });
+    }).then(function(){
+      /* فهرس الرقم → الإيميل، عشان الدخول بالرقم يشتغل حتى لو الحساب بإيميل حقيقي */
+      if(opt.loginEmail){
+        return FS.setDoc(FS.doc(DB, 'phoneIndex', digits), {e: opt.loginEmail, uid: uid, at: now})
+          .catch(function(e){ console.warn('phoneIndex', e); });
+      }
+      return null;
+    }).then(function(){
+      pendingSys = 'restaurant';
+      toast('اتفتحت تجربة ٧ أيام — بنوديك على النظام');
+      return afterAuth();
+    });
+  }
+
   function renderSignup(){
     body.innerHTML =
       '<h3>حساب جديد</h3>' +
@@ -437,7 +598,15 @@ footer b{color:var(--muted);font-weight:700}
     fErr('');
     var btn = $('doLogin');
     if(btn){ btn.disabled = true; btn.textContent = 'بيدخل…'; }
+    var digits = id.indexOf('@') < 0 ? phoneDigits(id) : '';
     ensureFirebase().then(function(){
+      if(!digits) return email;
+      return FS.getDoc(FS.doc(DB, 'phoneIndex', digits)).then(function(sn){
+        if(sn && sn.exists() && sn.data().e) return sn.data().e;
+        return email;
+      }).catch(function(){ return email; });
+    }).then(function(em){
+      email = em;
       return authMod.signInWithEmailAndPassword(auth, email, pass);
     }).then(function(){
       var d = phoneDigits(id);
@@ -506,7 +675,11 @@ footer b{color:var(--muted);font-weight:700}
       var settings = {name: rest, phone: phoneRaw || '', service: 12, counter: 1001, vat: 14, trn: '', mapsUrl: ''};
       return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
         code: rid, ownerUid: uid, product: 'restaurant', cats: s.cats, menu: s.menu, tables: s.tables,
-        settings: settings, updatedAt: Date.now()
+        settings: settings, ownerPhone: digits || '', ownerName: name,
+        sub: trialSub(TRIAL_DAYS),
+        usage: {orders: 0, cap: TRIAL_ORDERS, at: Date.now()},
+        trial: {phone: digits || '', device: deviceId(), at: Date.now()},
+        createdAt: Date.now(), updatedAt: Date.now()
       });
     }).then(function(){
       return FS.setDoc(FS.doc(DB, 'members', uid), {
@@ -526,6 +699,10 @@ footer b{color:var(--muted);font-weight:700}
   function doReset(){
     var email = ($('fReset') && $('fReset').value || '').trim();
     if(!email || email.indexOf('@') < 0){ fErr('اكتب إيميلك'); return; }
+    if(email.toLowerCase().indexOf('@phone.fursan.app') > -1){
+      fErr('الحساب ده بيدخل بالرقم والكود السري — لو نسيت الكود كلّمنا.');
+      return;
+    }
     fErr('');
     ensureFirebase().then(function(){
       return authMod.sendPasswordResetEmail(auth, email);
@@ -607,6 +784,17 @@ footer b{color:var(--muted);font-weight:700}
     });
     $('userChip').addEventListener('click', function(){
       if(user) renderAccount();
+    });
+    $('trialCta').addEventListener('click', function(){
+      if(user){
+        readProfile(user.uid).then(function(pf){
+          member = pf.member; product = pf.product;
+          if(member && product !== 'clinic'){ enter('restaurant'); return; }
+          renderTrial();
+        });
+        return;
+      }
+      renderTrial();
     });
     back.addEventListener('click', closeSheet);
 
