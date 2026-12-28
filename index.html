@@ -193,8 +193,8 @@ footer b{color:var(--muted);font-weight:700}
     <div class="crest"></div>
     <h1>أنظمة الفرسان</h1>
     <p>أنظمة إدارة للمطاعم والعيادات والمراقبة.</p>
-    <button class="btn gold trial" id="trialCta">جرّب ٧ أيام مجانًا</button>
-    <p class="trialnote">اسمك ورقمك وبس. <b>من غير كارت ومن غير كود.</b> الحساب يفتح على طول.</p>
+    <button class="btn gold trial" id="trialCta">جرّب ٧٠ أوردر مجانًا</button>
+    <p class="trialnote">اسمك ورقمك وبس. <b>من غير كارت ومن غير كود.</b> النظام يفتح على طول، وتجرّب فيه ٧٠ أوردر كاملة.</p>
   </div>
 
   <div class="cards">
@@ -397,12 +397,12 @@ footer b{color:var(--muted);font-weight:700}
   }
 
   /* ---------- التجربة المجانية ---------- */
-  var TRIAL_DAYS = 7, TRIAL_ORDERS = 20;
+  var TRIAL_DAYS = 30, TRIAL_ORDERS = 70;
 
   function trialSub(days){
     var d = Number(days) || TRIAL_DAYS, now = Date.now();
     return {
-      plan:'trial', planLabel:'تجربة ' + d + ' أيام', status:'active',
+      plan:'trial', planLabel:'تجربة مجانية', status:'active',
       start: now, end: now + d * 86400000,
       lastPay:0, lastPlan:'', amount:0, payCount:0, trial:true
     };
@@ -425,8 +425,8 @@ footer b{color:var(--muted);font-weight:700}
 
   function renderTrial(){
     body.innerHTML =
-      '<h3>جرّب ٧ أيام مجانًا</h3>' +
-      '<p class="lead">اكتب اسم المطعم واسمك ورقم موبايلك، والنظام يفتح على طول. ٧ أيام كاملة تجرب فيها كل حاجة.</p>' +
+      '<h3>جرّب ٧٠ أوردر مجانًا</h3>' +
+      '<p class="lead">اكتب اسم المطعم واسمك ورقم موبايلك، والنظام يفتح على طول، وتجرّب فيه ٧٠ أوردر كاملة — ترابيزات وأوردرات ومطبخ وفاتورة وتقارير.</p>' +
       '<div class="field"><label>اسم المطعم</label><input id="tRest" placeholder="مثال: مطعم الفرسان" autocomplete="organization"></div>' +
       '<div class="field"><label>اسمك</label><input id="tName" placeholder="اسم صاحب المطعم" autocomplete="name"></div>' +
       '<div class="field"><label>رقم الموبايل</label><input id="tPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel"></div>' +
@@ -439,7 +439,7 @@ footer b{color:var(--muted);font-weight:700}
       '<div class="err" id="fErr"></div>' +
       '<button class="btn gold" id="doTrial">افتح التجربة</button>' +
       '<div class="mini"><button class="btn link" id="tToLogin">عندي حساب، دخول</button></div>' +
-      '<div class="hint">بعد ٧ أيام الحساب بيقفل لوحده، وشاشة القفل فيها أرقامنا وواتساب عشان تجدد.</div>';
+      '<div class="hint">لما الـ٧٠ أوردر تخلص، الحساب بيقفل لوحده، وشاشة القفل فيها أرقامنا وواتساب عشان تجدد.</div>';
     $('doTrial').onclick = doTrial;
     $('tToLogin').onclick = function(){ renderLogin(); };
     setTimeout(function(){ var el = $('tRest'); if(el) el.focus(); }, 160);
@@ -512,33 +512,48 @@ footer b{color:var(--muted);font-weight:700}
     var uid = auth.currentUser.uid;
     var rid = newRestCode(), s = seed(), now = Date.now();
     var settings = {name: rest, phone: localPhone(digits), service: 12, counter: 1001, vat: 14, trn: '', mapsUrl: ''};
-    return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
-      code: rid, ownerUid: uid, product: 'restaurant',
-      ownerPhone: digits, ownerName: name,
-      cats: s.cats, menu: s.menu, tables: s.tables,
-      settings: settings,
-      sub: trialSub(TRIAL_DAYS),
-      usage: {orders: 0, cap: TRIAL_ORDERS, at: now},
-      ownerEmail: opt.email || '',
-      trial: {phone: digits, device: deviceId(), at: now},
-      createdAt: now, updatedAt: now
-    }).then(function(){
-      return FS.setDoc(FS.doc(DB, 'members', uid), {
-        uid: uid, rid: rid, role: 'owner', name: name, phone: digits,
-        email: opt.loginEmail || '', recoverEmail: opt.email || '', at: now
-      });
-    }).then(function(){
-      /* فهرس الرقم → الإيميل، عشان الدخول بالرقم يشتغل حتى لو الحساب بإيميل حقيقي */
-      if(opt.loginEmail){
+
+    /* الرقم بيتحجز الأول — حساب واحد لكل رقم موبايل */
+    return FS.setDoc(FS.doc(DB, 'trials', digits), {phone: digits, uid: uid, at: now})
+      .then(function(){
+        return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
+          code: rid, ownerUid: uid, product: 'restaurant',
+          ownerPhone: digits, ownerName: name,
+          cats: s.cats, menu: s.menu, tables: s.tables,
+          settings: settings,
+          sub: trialSub(TRIAL_DAYS),
+          usage: {orders: 0, cap: TRIAL_ORDERS, at: now},
+          ownerEmail: opt.email || '',
+          trial: {phone: digits, device: deviceId(), at: now},
+          createdAt: now, updatedAt: now
+        });
+      })
+      .then(function(){
+        return FS.setDoc(FS.doc(DB, 'members', uid), {
+          uid: uid, rid: rid, role: 'owner', name: name, phone: digits,
+          email: opt.loginEmail || '', recoverEmail: opt.email || '', at: now
+        });
+      })
+      .then(function(){
+        if(!opt.loginEmail) return null;
         return FS.setDoc(FS.doc(DB, 'phoneIndex', digits), {e: opt.loginEmail, uid: uid, at: now})
           .catch(function(e){ console.warn('phoneIndex', e); });
-      }
-      return null;
-    }).then(function(){
-      pendingSys = 'restaurant';
-      toast('اتفتحت تجربة ٧ أيام — بنوديك على النظام');
-      return afterAuth();
-    });
+      })
+      .then(function(){
+        pendingSys = 'restaurant';
+        toast('اتفتحت التجربة — ٧٠ أوردر — بنوديك على النظام');
+        return afterAuth();
+      })
+      .catch(function(e){
+        var btn = $('doTrial');
+        if(btn){ btn.disabled = false; btn.textContent = 'افتح التجربة'; }
+        var c = (e && e.code) || '';
+        if(c === 'permission-denied'){
+          fErr('الرقم ده معمول بيه حساب قبل كده. كلّمنا لو ده حسابك.');
+          return;
+        }
+        fErr(authErrText(e));
+      });
   }
 
   function renderSignup(){
