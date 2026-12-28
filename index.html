@@ -137,6 +137,20 @@ input{font-family:inherit;font-size:16px}
 .hint{font-size:11.5px;color:#7d776a;line-height:1.7;text-align:center;margin-top:8px}
 .sep{height:1px;background:var(--line);margin:13px 0}
 /* ---------- note / footer ---------- */
+/* قسم الأسعار */
+.price{display:grid;gap:10px;margin-top:14px}
+@media(min-width:700px){.price{grid-template-columns:1fr 1fr 1fr}}
+.pcard{position:relative;padding:16px 14px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--panel);text-align:center}
+.pcard b{display:block;font-size:15px;font-weight:800}
+.pcard .pr{display:block;font-size:24px;font-weight:800;margin:7px 0 3px;
+  background:linear-gradient(180deg,#fff8e6,var(--gold) 62%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pcard small{display:block;font-size:11.5px;color:var(--muted);line-height:1.6}
+.pcard .best{position:absolute;top:-9px;inset-inline-start:50%;transform:translateX(50%);font-size:10px;font-weight:800;
+  padding:3px 10px;border-radius:99px;background:var(--gold);color:#14100a;white-space:nowrap}
+.sechead{margin:26px 0 4px;text-align:center}
+.sechead h2{margin:0;font-size:19px;font-weight:800;color:var(--gold2)}
+.sechead p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
 .note{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:12px 14px;border-radius:14px;
   border:1px dashed var(--line2);background:rgba(217,178,95,.05);font-size:12.3px;line-height:1.75;color:#cfc7b6}
 .note svg{width:17px;height:17px;flex:0 0 auto;color:var(--gold);margin-top:2px}
@@ -184,7 +198,11 @@ footer b{color:var(--muted);font-weight:700}
       <img src="icon-192.png" alt="الفرسان">
       <div><b>الفرسان</b><span>بوابة الأنظمة</span></div>
     </div>
-    <button class="chip" id="userChip" style="display:none"></button>
+    <div style="margin-inline-start:auto;display:flex;align-items:center;gap:7px">
+      <button class="chip" id="priceBtn" style="margin-inline-start:0">الأسعار</button>
+      <button class="chip" id="loginBtn" style="margin-inline-start:0">دخول</button>
+      <button class="chip" id="userChip" style="display:none;margin-inline-start:0"></button>
+    </div>
   </div>
 </div>
 
@@ -227,6 +245,20 @@ footer b{color:var(--muted);font-weight:700}
       </span>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
     </button>
+  </div>
+
+  <div class="sechead" id="pricing">
+    <h2>الأسعار</h2>
+    <p>سعر واحد لكل نظام، من غير رسوم تأسيس. والأسعار شهرية بتتحسب من يوم التفعيل.</p>
+  </div>
+  <div class="price">
+    <div class="pcard"><b>شهر</b><span class="pr">500 ج</span><small>شهر كامل</small></div>
+    <div class="pcard"><span class="best">الأكثر طلبًا</span><b>٣ شهور</b><span class="pr">1,350 ج</span><small>توفير ١٥٠ ج</small></div>
+    <div class="pcard"><b>سنة</b><span class="pr">4,800 ج</span><small>توفير ١,٢٠٠ ج</small></div>
+  </div>
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+    <span>الدفع تحويل على فودافون كاش أو إنستاباي، وبعد التحويل تبعتلنا صورة على واتساب وبنفعّل حسابك في نفس اليوم.</span>
   </div>
 
   <footer>
@@ -741,10 +773,16 @@ footer b{color:var(--muted);font-weight:700}
     setTimeout(function(){ location.href = url; }, 700);
   }
 
+  /* كارت المراقبة للمطاعم بس — مش لحساب العيادة */
+  function applyEntitlements(){
+    var mon = document.querySelector('.sys[data-key="monitor"]');
+    if(mon) mon.style.display = (product === 'clinic') ? 'none' : '';
+  }
+
   function afterAuth(){
     return readProfile(user.uid).then(function(pf){
       member = pf.member; product = pf.product;
-      renderChip();
+      renderChip(); applyEntitlements();
       var target = pendingSys || (member ? (product === 'clinic' ? 'clinic' : 'restaurant') : null);
       pendingSys = null;
       if(!target){ closeSheet(); toast('تم الدخول.'); return; }
@@ -797,6 +835,13 @@ footer b{color:var(--muted);font-weight:700}
     Array.prototype.forEach.call(document.querySelectorAll('.sys'), function(el){
       el.addEventListener('click', function(){ tapSystem(el.getAttribute('data-key')); });
     });
+    $('loginBtn').addEventListener('click', function(){
+      if(user) renderAccount(); else renderLogin();
+    });
+    $('priceBtn').addEventListener('click', function(){
+      var el = $('pricing');
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
     $('userChip').addEventListener('click', function(){
       if(user) renderAccount();
     });
@@ -815,9 +860,14 @@ footer b{color:var(--muted);font-weight:700}
 
     ensureFirebase().then(function(){
       authMod.onAuthStateChanged(auth, function(u){
+        /* جلسة منيو QR مجهولة — مش حساب، ومينفعش تتحسب «حسابي» */
+        if(u && u.isAnonymous){
+          authMod.signOut(auth).catch(function(){});
+          u = null;
+        }
         user = u || null;
-        if(!u){ member = null; renderChip(); return; }
-        readProfile(u.uid).then(function(pf){ member = pf.member; product = pf.product; renderChip(); });
+        if(!u){ member = null; renderChip(); applyEntitlements(); return; }
+        readProfile(u.uid).then(function(pf){ member = pf.member; product = pf.product; renderChip(); applyEntitlements(); });
       });
     }).catch(function(e){ console.warn('firebase boot', e); });
 
