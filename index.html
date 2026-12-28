@@ -206,23 +206,6 @@ footer b{color:var(--muted);font-weight:700}
   font-size:13px;line-height:1.6;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.6);
   opacity:0;transform:translateY(14px);pointer-events:none;transition:.22s}
 .toast.on{opacity:1;transform:translateY(0)}
-
-/* ---------- الدفع: أرقام المحفظة + واتساب ---------- */
-.paybox{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--line2);
-  background:linear-gradient(180deg,rgba(217,178,95,.07),rgba(255,255,255,.01)),var(--panel)}
-.paybox .ph{font-size:14px;font-weight:800;color:var(--gold2);margin-bottom:9px}
-.paybox .picks{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
-.paybox .picks select{width:100%;min-width:0;padding:10px 8px;border-radius:11px;border:1px solid var(--line2);
-  background:var(--panel3);color:var(--txt);font-weight:700;font-size:12.5px;outline:none}
-.payrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:9px 10px;border-radius:12px;
-  border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.payrow .num{direction:ltr;font-weight:800;font-size:15px;letter-spacing:.3px;color:var(--txt);white-space:nowrap}
-.payrow .wa{margin-inline-start:auto;font-size:11px;font-weight:800;padding:8px 9px;border-radius:10px;
-  border:1px solid rgba(62,201,138,.45);background:rgba(62,201,138,.12);color:#bdf3d7;text-decoration:none;white-space:nowrap}
-.paynote{display:flex;align-items:center;gap:7px;margin:10px 0 12px;padding:9px 11px;border-radius:11px;
-  border:1px dashed var(--line2);background:rgba(217,178,95,.07);font-size:12px;font-weight:700;color:var(--gold2);line-height:1.6}
-.paynote .bulb{width:15px;height:15px;flex:0 0 auto;color:var(--gold2)}
-@media(max-width:400px){.payrow .wa{font-size:10.5px;padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -294,20 +277,9 @@ footer b{color:var(--muted);font-weight:700}
     <div class="pcard"><b>فرعين</b><span class="pr">900 ج</span><small>شهري · توفير ١٠٠ ج</small></div>
     <div class="pcard"><b>٣ فروع أو مركز</b><span class="pr">1,500 ج</span><small>شهري</small></div>
   </div>
-  <div class="paybox" id="payBox">
-    <div class="ph">الدفع — فودافون كاش / أورنج كاش</div>
-    <div class="picks">
-      <select id="paySys" aria-label="النظام"></select>
-      <select id="payPlan" aria-label="الباقة"></select>
-    </div>
-    <div id="payNums"></div>
-    <button class="btn gold" id="paidBtn" type="button" style="width:100%">أنا دفعت</button>
-    <div id="payForm" style="display:none">
-      <div class="field"><label for="payName">اسمك</label><input id="payName" autocomplete="name" placeholder="اسمك"></div>
-      <div class="field"><label for="payPhone">رقم الموبايل</label><input id="payPhone" inputmode="tel" dir="ltr" style="text-align:start" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-      <button class="btn gold" id="paySend" type="button" style="width:100%">سجّل إنك دفعت</button>
-      <div class="hint" id="payMsg" style="text-align:center;margin-top:8px"></div>
-    </div>
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+    <span>الدفع تحويل على فودافون كاش أو إنستاباي، وبعد التحويل تبعتلنا صورة على واتساب وبنفعّل حسابك في نفس اليوم.</span>
   </div>
 
   <footer>
@@ -662,12 +634,6 @@ footer b{color:var(--muted);font-weight:700}
     });
   }
 
-  function accountProduct(){
-    var p = 'restaurant';   /* نوع الحساب اللي المسار ده بينشئه — لازم يكون واحد من الاتنين */
-    if(p !== 'restaurant' && p !== 'clinic') throw new Error('نوع الحساب مش معروف — مفيش إنشاء');
-    return p;
-  }
-
   function createTrial(rest, name, digits, opt){
     opt = opt || {};
     var uid = auth.currentUser.uid;
@@ -682,7 +648,7 @@ footer b{color:var(--muted);font-weight:700}
       })
       .then(function(){
         return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
-          code: rid, ownerUid: uid, product: accountProduct(),
+          code: rid, ownerUid: uid, product: 'restaurant',
           ownerPhone: digits, ownerName: name,
           cats: s.cats, menu: s.menu, tables: s.tables,
           settings: settings,
@@ -856,7 +822,7 @@ footer b{color:var(--muted);font-weight:700}
       uid = cred.user.uid;
       var settings = {name: rest, phone: phoneRaw || '', service: 12, counter: 1001, vat: 14, trn: '', mapsUrl: ''};
       return FS.setDoc(FS.doc(DB, 'restaurants', rid), {
-        code: rid, ownerUid: uid, product: accountProduct(), cats: s.cats, menu: s.menu, tables: s.tables,
+        code: rid, ownerUid: uid, product: 'restaurant', cats: s.cats, menu: s.menu, tables: s.tables,
         settings: settings, ownerPhone: digits || '', ownerName: name,
         sub: trialSub(TRIAL_DAYS),
         usage: {orders: 0, cap: TRIAL_ORDERS, at: Date.now()},
@@ -943,18 +909,10 @@ footer b{color:var(--muted);font-weight:700}
     body.innerHTML =
       '<h3>الخدمة دي مش في اشتراكك</h3>' +
       '<p class="lead">' + esc(s.name || 'الخدمة') + ' مش مشترك فيها على الحساب ده. لو عندك اشتراك في خدمة تانية، ادخل عليها من كارتها.</p>' +
-      '<button class="btn gold" id="noAccSignup">' + (key === 'clinic' ? 'افتح حساب عيادة جديد' : 'افتح حساب مطعم جديد') + '</button>' +
+      '<button class="btn gold" id="noAccSignup">افتح حساب مطعم جديد</button>' +
       '<div class="mini"><button class="btn link" id="noAccSwitch">الدخول بحساب تاني</button>' +
       '<button class="btn link" id="noAccClose">إغلاق</button></div>';
-    $('noAccSignup').onclick = function(){
-      if(key === 'clinic'){
-        var cu = ((window.FURSAN_HUB || {}).systems || {}).clinic;
-        closeSheet();
-        location.href = (cu && cu.url ? cu.url : 'https://ah890364-cloud.github.io/fursan-clinic-system/') + '?signup=1';
-        return;
-      }
-      closeSheet(); renderSignup();
-    };
+    $('noAccSignup').onclick = function(){ closeSheet(); renderSignup(); };
     $('noAccSwitch').onclick = function(){
       authMod.signOut(auth).then(function(){
         user = null; member = null; product = '';
@@ -1121,104 +1079,5 @@ input[data-pw-eye]{padding-inline-end:44px!important}
 })();
 </script>
 
-
-<script>
-/* ============ الدفع — فودافون كاش / أورنج كاش ============
-   ⬇️ الأرقام كلها من هنا وبس. أي رقم يتضاف هنا بيطلع معاه زرار واتساب لوحده. */
-var PAY_NUMBERS = ['01021332453', '01228795861'];
-/* ======================================================= */
-(function(){
-  var HUB = window.FURSAN_HUB || {};
-  var PLANS = [
-    {sys:'restaurant', plan:'شهر — فرع واحد', price:500},
-    {sys:'restaurant', plan:'٣ شهور — فرع واحد', price:1350},
-    {sys:'restaurant', plan:'سنة — فرع واحد', price:4000},
-    {sys:'restaurant', plan:'فرعين', price:900},
-    {sys:'restaurant', plan:'٣ فروع أو مركز', price:1500},
-    {sys:'clinic',     plan:'شهر — عيادة واحدة', price:500},
-    {sys:'clinic',     plan:'٣ شهور — عيادة واحدة', price:1350},
-    {sys:'clinic',     plan:'سنة — عيادة واحدة', price:4000}
-  ];
-  var sysSel = document.getElementById('paySys');
-  var planSel = document.getElementById('payPlan');
-  var numsBox = document.getElementById('payNums');
-  var form = document.getElementById('payForm');
-  var msg = document.getElementById('payMsg');
-  if(!sysSel || !numsBox) return;
-
-  function sysName(k){
-    var s = (HUB.systems || {})[k];
-    return (s && s.name) || (k === 'clinic' ? 'نظام العيادات' : 'نظام المطاعم');
-  }
-  function waNum(n){
-    var d = String(n).replace(/[^0-9]/g, '');
-    if(d.indexOf('00') === 0) d = d.slice(2);
-    if(d.indexOf('20') === 0 && d.length >= 12) return d;
-    if(d.charAt(0) === '0') return '20' + d.slice(1);
-    return d;
-  }
-  function currentPlan(){
-    var i = planSel.selectedIndex < 0 ? 0 : planSel.selectedIndex;
-    return PLANS.filter(function(p){ return p.sys === sysSel.value; })[i] || PLANS[0];
-  }
-  function msgText(){
-    var p = currentPlan();
-    return 'أنا حوّلت على ' + sysName(sysSel.value) + ' — باقة ' + p.plan + ' (' + p.price + ' ج).';
-  }
-  function renderNums(){
-    numsBox.innerHTML = PAY_NUMBERS.map(function(n){
-      var link = 'https://wa.me/' + waNum(n) + '?text=' + encodeURIComponent(msgText());
-      return '<div class="payrow"><span class="num">' + n + '</span>' +
-             '<a class="wa" href="' + link + '" target="_blank" rel="noopener">ابعت صورة التحويل</a></div>';
-    }).join('');
-  }
-  function fillSystems(){
-    var keys = Object.keys(HUB.systems || {restaurant:1, clinic:1}).filter(function(k){ return k !== 'monitor'; });
-    if(!keys.length) keys = ['restaurant','clinic'];
-    sysSel.innerHTML = keys.map(function(k){ return '<option value="' + k + '">' + sysName(k) + '</option>'; }).join('');
-  }
-  function fillPlans(){
-    var list = PLANS.filter(function(p){ return p.sys === sysSel.value; });
-    if(!list.length) list = PLANS;
-    planSel.innerHTML = list.map(function(p){
-      return '<option value="' + p.plan + '">' + p.plan + ' · ' + p.price + ' ج</option>';
-    }).join('');
-  }
-  fillSystems(); fillPlans(); renderNums();
-  sysSel.addEventListener('change', function(){ fillPlans(); renderNums(); });
-  planSel.addEventListener('change', renderNums);
-
-  document.getElementById('paidBtn').addEventListener('click', function(){
-    form.style.display = 'block';
-    var n = document.getElementById('payName'); if(n) n.focus();
-  });
-
-  document.getElementById('paySend').addEventListener('click', function(){
-    var name = (document.getElementById('payName').value || '').trim();
-    var phone = (document.getElementById('payPhone').value || '').replace(/[^0-9+]/g, '');
-    var p = currentPlan();
-    if(name.length < 2){ msg.textContent = 'اكتب اسمك الأول.'; return; }
-    if(phone.length < 8){ msg.textContent = 'اكتب رقم موبايل صحيح.'; return; }
-    msg.textContent = 'بنسجّل الطلب...';
-    Promise.all([
-      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
-    ]).then(function(mods){
-      var app = mods[0].initializeApp(HUB.firebase, 'payclaims');
-      var db = mods[1].getFirestore(app);
-      return mods[1].addDoc(mods[1].collection(db, 'payClaims'), {
-        name: name, phone: phone, system: sysSel.value, systemName: sysName(sysSel.value),
-        plan: p.plan, amount: p.price, numbers: PAY_NUMBERS.slice(),
-        status: 'claimed', at: new Date().toISOString()
-      });
-    }).then(function(){
-      msg.innerHTML = 'وصلنا طلبك — هنراجع صورة التحويل ونفعّل حسابك.';
-      document.getElementById('paySend').disabled = true;
-    }).catch(function(){
-      msg.textContent = 'حصلت مشكلة، جرّب تاني أو ابعتلنا على واتساب.';
-    });
-  });
-})();
-</script>
 </body>
 </html>
