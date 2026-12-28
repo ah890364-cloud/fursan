@@ -362,7 +362,7 @@ footer b{color:var(--muted);font-weight:700}
     body.innerHTML =
       '<h3>تسجيل الدخول</h3>' +
       '<p class="lead">ادخل بحسابك، والنظام يفتح لك الخدمة اللي مشترك فيها.</p>' +
-      (pendingSys && SYS[pendingSys] ? '<div class="pick">هتدخل على ' + esc(SYS[pendingSys].name || 'النظام') + ' بعد الدخول</div>' : '') +
+      (pendingSys && SYS[pendingSys] ? '<div class="pick">' + esc(SYS[pendingSys].name || 'النظام') + '</div>' : '') +
       '<div class="field"><label>الإيميل أو رقم الموبايل</label>' +
         '<input id="fId" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@mail.com"></div>' +
       '<div class="field"><label>الباسورد</label>' +
